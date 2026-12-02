@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 120 40% 98%;
+    --foreground: 160 25% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 160 25% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 160 25% 12%;
+    --primary: 142 55% 34%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 120 30% 94%;
+    --secondary-foreground: 142 55% 25%;
+    --muted: 120 20% 94%;
+    --muted-foreground: 160 10% 40%;
+    --accent: 48 90% 92%;
+    --accent-foreground: 40 60% 25%;
+    --destructive: 0 70% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 140 20% 88%;
+    --input: 140 20% 88%;
+    --ring: 142 55% 34%;
+    --chart-1: 142 55% 34%;
+    --chart-2: 199 70% 45%;
+    --chart-3: 45 90% 55%;
+    --chart-4: 26 85% 55%;
+    --chart-5: 160 50% 40%;
+    --radius: 1rem;
+  }
+  .dark {
+    --background: 160 22% 8%;
+    --foreground: 120 25% 95%;
+    --card: 160 18% 12%;
+    --card-foreground: 120 25% 95%;
+    --popover: 160 18% 12%;
+    --popover-foreground: 120 25% 95%;
+    --primary: 142 50% 45%;
+    --primary-foreground: 160 30% 8%;
+    --secondary: 160 15% 18%;
+    --secondary-foreground: 120 25% 90%;
+    --muted: 160 15% 16%;
+    --muted-foreground: 140 12% 65%;
+    --accent: 45 60% 20%;
+    --accent-foreground: 48 90% 88%;
+    --destructive: 0 60% 45%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 160 15% 20%;
+    --input: 160 15% 20%;
+    --ring: 142 50% 45%;
+    --chart-1: 142 50% 45%;
+    --chart-2: 199 65% 55%;
+    --chart-3: 45 85% 60%;
+    --chart-4: 26 80% 60%;
+    --chart-5: 160 45% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+    line-height: 1.2;
+  }
+}
+
+@layer utilities {
+  .card-hover {
+    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-xl;
+  }
+}
+@keyframes theory-in { from { opacity:.65; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+@keyframes theory-turn { from { transform:rotateX(-65deg); opacity:.4; } to { transform:rotateX(0); opacity:1; } }
+@keyframes theory-shake { 0%,100% { transform:translateX(0); } 25% { transform:translateX(-3px); } 75% { transform:translateX(3px); } }
+@media (prefers-reduced-motion:no-preference) { .theory-visible { animation:theory-in .35s ease-out; } .theory-flip { animation:theory-turn .25s ease-out; } .theory-shake { animation:theory-shake .2s ease-out; } }
+
+.theory-no-motion *, .theory-no-motion { animation: none !important; transition: none !important; scroll-behavior:auto !important; }
+
+/* Readable hero gradient with a solid-color fallback. */
+.trio-hero-gradient {
+  color: #1B5E20;
+}
+.dark .trio-hero-gradient {
+  color: #A5D6A7;
+}
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .trio-hero-gradient {
+    background-image: linear-gradient(to right, #1B5E20, #2E7D32, #236B48);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .dark .trio-hero-gradient {
+    background-image: linear-gradient(to right, #81C784, #66BB6A, #A5D6A7);
+    color: transparent;
+  }
+}
+@media (forced-colors: active) {
+  .trio-hero-gradient, .dark .trio-hero-gradient {
+    background-image: none;
+    color: CanvasText;
+  }
+}

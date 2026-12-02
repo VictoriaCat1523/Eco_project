@@ -1,0 +1,2 @@
+import Link from 'next/link';import { THEORY } from '@/lib/theory/content';
+export default function TheoryStepper({current}:{current?:string}){return <nav aria-label="Принципы 3R" className="grid gap-2 sm:grid-cols-3">{THEORY.map(t=><Link key={t.id} href={`/learn/${t.id}`} aria-current={current===t.id?'page':undefined} className={`rounded-xl border p-3 text-sm font-semibold ${current===t.id?'bg-primary text-primary-foreground':'bg-card'}`}>{t.title}</Link>)}</nav>}

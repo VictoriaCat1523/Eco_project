@@ -1,0 +1,44 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const dir = path.resolve(process.argv[2]);
+const {applyTheory,restoreTheory}=require(path.join(dir,'theory/progress.js'));
+const {THEORY}=require(path.join(dir,'theory/content.js'));
+const {defaultProfile}=require(path.join(dir,'profileStore.js'));
+const {freshGame}=require(path.join(dir,'gamification.js'));
+let checks=0;
+const ok=(condition)=>{assert.ok(condition);checks++};
+const eq=(a,b)=>{assert.equal(a,b);checks++};
+const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+for(const t of THEORY){
+ const tools=read(`app/${t.id}/page.tsx`);
+ ok(tools.includes(`<TheoryBanner id="${t.id}"/>`));
+ ok(!tools.includes('TheoryLayout'));
+ ok(read(`app/learn/${t.id}/page.tsx`).includes('TheoryLayout'));
+ let p={...defaultProfile,game:freshGame()};
+ for(const index of [1,2,3,4,6,7])p=applyTheory(p,t.id,{kind:'block',index});
+ p=applyTheory(p,t.id,{kind:'poll',index:0});
+ eq(applyTheory(p,t.id,{kind:'finish'}),p);
+ for(const [index,q] of t.questions.entries())p=applyTheory(p,t.id,{kind:'answer',index,choice:q.correct});
+ // Simulate leaving the quizzes and restoring the same saved module.
+ const restored=restoreTheory(JSON.parse(JSON.stringify(p.game.theory)));
+ p={...p,game:{...p.game,theory:restored}};
+ eq(Object.keys(restored[t.id].answers).length,t.questions.length);
+ p=applyTheory(p,t.id,{kind:'block',index:5});
+ p=applyTheory(p,t.id,{kind:'finish'});
+ eq(p.points,105+20*t.questions.length);
+ eq(p.game.coins,p.points/5);
+ ok(p.badges.includes('theory_'+t.id));
+ eq(applyTheory(p,t.id,{kind:'finish'}),p);
+ eq(applyTheory(p,t.id,{kind:'answer',index:0,choice:t.questions[0].correct}),p);
+}
+ok(read('app/games/page.tsx').includes("redirect('/learn/quiz')"));
+ok(read('app/learn/page.tsx').includes('<LearnHub/>'));
+ok(read('app/learn/quiz/TheoryQuizzes.tsx').includes('<MiniQuizBlock'));
+ok(!read('components/theory/TheoryLayout.tsx').includes('<MiniQuizBlock'));
+ok(read('components/theory/TheoryLayout.tsx').includes('/learn/quiz?principle='));
+ok(read('app/layout.tsx').includes('<OllamaChat />'));
+ok(read('app/games/GamesClient.tsx').includes('<QuestPanel/>'));
+ok(read('app/profile/ProfileClient.tsx').includes('<QuestPanel'));
+ok(read('app/profile/page.tsx').includes("import ProfileClient from './ProfileClient'"));
+console.log(`Refactor: ${checks} checks passed (routing source checks and progress regression)`);
